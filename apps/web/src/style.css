@@ -1,0 +1,156 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --bg0: #f4f1ea;
+  --bg1: #e8f2ef;
+  --ink: #14110f;
+  --accent: #0d7377;
+  --accent-hot: #e85d04;
+  --line: rgba(20, 17, 15, 0.1);
+  --glass: rgba(255, 255, 255, 0.72);
+}
+
+html,
+body,
+#app {
+  min-height: 100%;
+}
+
+body {
+  margin: 0;
+  color: var(--ink);
+  font-family: "Source Sans 3", system-ui, sans-serif;
+  background-color: var(--bg0);
+  background-image:
+    radial-gradient(ellipse 80% 50% at 10% -10%, rgba(13, 115, 119, 0.18), transparent 55%),
+    radial-gradient(ellipse 60% 40% at 95% 5%, rgba(232, 93, 4, 0.12), transparent 50%),
+    radial-gradient(ellipse 50% 35% at 70% 100%, rgba(13, 115, 119, 0.1), transparent 55%),
+    linear-gradient(165deg, #f7f4ed 0%, #eef5f3 48%, #f3eee6 100%);
+  background-attachment: fixed;
+}
+
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0.35;
+  background-image:
+    linear-gradient(rgba(20, 17, 15, 0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(20, 17, 15, 0.03) 1px, transparent 1px);
+  background-size: 48px 48px;
+  mask-image: radial-gradient(ellipse at center, black 20%, transparent 75%);
+}
+
+#app {
+  position: relative;
+  z-index: 1;
+}
+
+.font-display {
+  font-family: "Syne", system-ui, sans-serif;
+}
+
+@layer components {
+  .btn-primary {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl bg-teal-800 px-5 py-2.5 text-sm font-semibold text-white shadow-[0_8px_24px_rgba(13,115,119,0.28)] transition duration-200;
+  }
+  .btn-primary:hover:not(:disabled) {
+    @apply -translate-y-0.5 bg-teal-700 shadow-[0_12px_28px_rgba(13,115,119,0.35)];
+  }
+  .btn-primary:active:not(:disabled) {
+    @apply translate-y-0 scale-[0.98];
+  }
+  .btn-primary:disabled {
+    @apply cursor-not-allowed opacity-50;
+  }
+
+  .btn-ghost {
+    @apply inline-flex items-center justify-center gap-1.5 rounded-xl border border-stone-300/80 bg-white/70 px-3 py-1.5 text-xs font-medium text-stone-700 backdrop-blur transition duration-200;
+  }
+  .btn-ghost:hover:not(:disabled) {
+    @apply -translate-y-px border-teal-700/40 bg-white text-teal-900;
+  }
+  .btn-ghost:disabled {
+    @apply cursor-not-allowed opacity-50;
+  }
+
+  .panel-glass {
+    @apply rounded-2xl border border-white/60 bg-white/65 shadow-[0_20px_50px_rgba(20,17,15,0.06)] backdrop-blur-xl;
+  }
+
+  .status-pill {
+    @apply inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wide;
+  }
+}
+
+@keyframes float-soft {
+  0%,
+  100% {
+    transform: translateY(0) rotate(0deg);
+  }
+  50% {
+    transform: translateY(-12px) rotate(2deg);
+  }
+}
+
+@keyframes pulse-ring {
+  0% {
+    transform: scale(0.85);
+    opacity: 0.55;
+  }
+  70% {
+    transform: scale(1.25);
+    opacity: 0;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes shimmer {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+@keyframes dash-flow {
+  to {
+    stroke-dashoffset: -24;
+  }
+}
+
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-float {
+  animation: float-soft 7s ease-in-out infinite;
+}
+
+.animate-fade-up {
+  animation: fade-up 0.55s ease-out both;
+}
+
+.loading-shimmer {
+  background: linear-gradient(90deg, #f5f5f4 0%, #e7e5e4 40%, #f5f5f4 80%);
+  background-size: 200% 100%;
+  animation: shimmer 1.4s linear infinite;
+}
+
+.orbit-dot {
+  animation: pulse-ring 2.2s ease-out infinite;
+}

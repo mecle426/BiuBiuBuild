@@ -1,0 +1,106 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+enum ProjectStatus {
+  idle
+  generating
+  ready
+  error
+}
+
+enum MessageRole {
+  user
+  agent
+  system
+}
+
+enum ArtifactType {
+  html
+}
+
+enum ArtifactVariant {
+  single
+  A
+  B
+}
+
+enum GenerationMode {
+  normal
+  race
+}
+
+model Project {
+  id                 String        @id @default(cuid())
+  title              String        @db.VarChar(200)
+  anonId             String        @db.VarChar(64)
+  status             ProjectStatus @default(idle)
+  selectedArtifactId String?       @db.VarChar(64)
+  createdAt          DateTime      @default(now())
+  updatedAt          DateTime      @updatedAt
+
+  messages  Message[]
+  artifacts Artifact[]
+  shares    Share[]
+
+  @@index([anonId, updatedAt])
+}
+
+model Message {
+  id            String      @id @default(cuid())
+  projectId     String
+  role          MessageRole
+  agentName     String?     @db.VarChar(64)
+  content       String      @db.LongText
+  selectionMeta Json?
+  createdAt     DateTime    @default(now())
+
+  project Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+
+  @@index([projectId, createdAt])
+}
+
+model Artifact {
+  id        String          @id @default(cuid())
+  projectId String
+  type      ArtifactType    @default(html)
+  variant   ArtifactVariant @default(single)
+  content   String          @db.LongText
+  version   Int
+  mode      GenerationMode  @default(normal)
+  createdAt DateTime        @default(now())
+
+  project Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  shares  Share[]
+
+  @@index([projectId, version])
+  @@index([projectId, variant])
+}
+
+model Share {
+  id         String   @id @default(cuid())
+  projectId  String
+  artifactId String
+  createdAt  DateTime @default(now())
+
+  project  Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  artifact Artifact @relation(fields: [artifactId], references: [id], onDelete: Cascade)
+
+  @@index([projectId])
+}
+
+model Template {
+  id          String   @id @default(cuid())
+  slug        String   @unique @db.VarChar(64)
+  title       String   @db.VarChar(200)
+  description String   @db.VarChar(500)
+  prompt      String   @db.Text
+  html        String   @db.LongText
+  sortOrder   Int      @default(0)
+  createdAt   DateTime @default(now())
+}

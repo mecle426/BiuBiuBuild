@@ -1,0 +1,14 @@
+{
+  "name": "biubiu-build",
+  "private": true,
+  "scripts": {
+    "dev:web": "pnpm --filter @biubiu/web dev",
+    "dev:api": "pnpm --filter @biubiu/api dev",
+    "build": "pnpm --filter @biubiu/api build && pnpm --filter @biubiu/web build",
+    "db:migrate": "pnpm --filter @biubiu/api prisma:migrate",
+    "db:seed": "pnpm --filter @biubiu/api prisma:seed"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
