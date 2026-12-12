@@ -26,10 +26,32 @@ async function share() {
   }
 }
 
+async function copyText(text: string): Promise<void> {
+  if (typeof navigator !== "undefined" && navigator.clipboard?.writeText) {
+    await navigator.clipboard.writeText(text);
+    return;
+  }
+  // HTTP / 旧环境：clipboard API 不可用时的兜底
+  const el = document.createElement("textarea");
+  el.value = text;
+  el.setAttribute("readonly", "");
+  el.style.position = "fixed";
+  el.style.left = "-9999px";
+  document.body.appendChild(el);
+  el.select();
+  const ok = document.execCommand("copy");
+  document.body.removeChild(el);
+  if (!ok) throw new Error("复制失败，请手动选择链接");
+}
+
 async function copy() {
   if (!url.value) return;
-  await navigator.clipboard.writeText(url.value);
-  copied.value = true;
+  try {
+    await copyText(url.value);
+    copied.value = true;
+  } catch (e) {
+    error.value = e instanceof Error ? e.message : "复制失败";
+  }
 }
 </script>
 
